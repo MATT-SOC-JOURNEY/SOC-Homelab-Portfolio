@@ -18,7 +18,7 @@ A custom-built reference tool compiling essential blue team resources including 
 ## 📁 Incident Reports
 | Report | Type | Link |
 |--------|------|------|
-| SMB Brute Force Detection — Feb 2026 | Threat Detection | [View Report](https://github.com/MATT-SOC-JOURNEY/SOC-Homelab-Portfolio/blob/main/SMB_Brute_Force_Incident_Report.docx) |
+| SMB Brute Force Detection — [Dec 2026 | Threat Detection | [View Report](https://github.com/MATT-SOC-JOURNEY/SOC-Homelab-Portfolio/blob/main/SMB_Brute_Force_Detection_ONE_PAGE.docx) |
 | Geek Squad / PayPal TOAD Callback Phishing — Mar 2026 | Phishing Analysis | [View Report](https://github.com/MATT-SOC-JOURNEY/SOC-Homelab-Portfolio/blob/main/GeekSquad_PayPal_TOAD_Incident.docx) |
 | Host Hardening & Network IR — Mar 2026 | Incident Response | [View Report](https://github.com/MATT-SOC-JOURNEY/SOC-Homelab-Portfolio/blob/main/Host_Hardening_Incident.docx) |
 | PayPal TOAD Scam — Legitimate Infrastructure Abuse — Apr 2026 | Phishing Analysis | [View Report](https://github.com/MATT-SOC-JOURNEY/SOC-Homelab-Portfolio/blob/main/PayPal_TOAD_Incident_Report.docx) |
