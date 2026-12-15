@@ -9,7 +9,7 @@ This repository documents my hands-on blue team SOC homelab built from scratch w
 ---
 
 ## 🔧 Live SOC Analyst Toolkit
-**[Click here to open the SOC Analyst Toolkit](https://matt-soc-journey.github.io/SOC-Homelab-Portfolio/SOC_Analyst_Toolkit4.html)**
+**[Click here to open the SOC Analyst Toolkit](https://matt-soc-journey.github.io/SOC-Homelab-Portfolio/SOC_Analyst_Toolkit5.html)**
 
 A custom-built reference tool compiling essential blue team resources including threat intelligence platforms, phishing analysis tools, network/IP lookup tools, OSINT resources, and a quick reference panel for common SOC workflows.
 
