@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOC Scenario Launcher v4</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0e1a;
+  --bg2:#0f1624;
+  --bg3:#141c2e;
+  --bg4:#1a2438;
+  --bg5:#1f2b42;
+  --text:#dce4f5;
+  --text2:#8a9bbf;
+  --text3:#4a5878;
+  --accent:#3b82f6;
+  --accent2:#1d4ed8;
+  --green:#10b981;
+  --green-bg:#052e1c;
+  --green-text:#34d399;
+  --amber:#f59e0b;
+  --amber-bg:#2d1a02;
+  --amber-text:#fbbf24;
+  --red:#ef4444;
+  --red-bg:#2d0a0a;
+  --red-text:#f87171;
+  --purple:#8b5cf6;
+  --purple-bg:#1e0a3c;
+  --purple-text:#a78bfa;
+  --teal:#06b6d4;
+  --teal-bg:#042830;
+  --teal-text:#22d3ee;
+  --border:#1e2d47;
+  --border2:#243452;
+  --radius:8px;
+  --radius-lg:12px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5;min-height:100vh}
+
+/* Layout */
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.main{overflow-y:auto;padding:2rem 2.5rem}
+
+/* Sidebar */
+.logo{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid var(--border)}
+.logo-title{font-size:13px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.logo-sub{font-size:11px;color:var(--text3)}
+.nav-section{padding:1rem 0.75rem 0.5rem}
+.nav-label{font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);padding:0 0.5rem;margin-bottom:6px}
+.nav-btn{display:flex;align-items:center;gap:9px;width:100%;padding:7px 10px;border-radius:var(--radius);border:none;background:transparent;color:var(--text2);font-size:13px;cursor:pointer;text-align:left;transition:all 0.12s;position:relative}
+.nav-btn:hover{background:var(--bg3);color:var(--text)}
+.nav-btn.active{background:var(--bg4);color:var(--text);font-weight:500}
+.nav-btn .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.nav-btn .cnt{margin-left:auto;font-size:10px;padding:1px 6px;border-radius:8px;background:var(--bg5);color:var(--text3)}
+.nav-btn.active .cnt{background:var(--accent2);color:#fff}
+.sidebar-footer{padding:1rem 1.25rem;border-top:1px solid var(--border);margin-top:auto}
+.save-status{font-size:11px;color:var(--text3);margin-bottom:8px}
+.save-status.ok{color:var(--green-text)}
+.save-status.err{color:var(--red-text)}
+
+/* Buttons */
+.btn{font-size:12px;padding:5px 12px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;transition:all 0.12s;font-family:inherit}
+.btn:hover{background:var(--bg4);color:var(--text)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn-danger{border-color:var(--red-bg);color:var(--red-text)}
+.btn-danger:hover{background:var(--red-bg)}
+.btn-sm{font-size:11px;padding:3px 9px}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px}
+.stat-val{font-size:28px;font-weight:700;color:var(--text);line-height:1;margin-bottom:4px}
+.stat-lbl{font-size:11px;color:var(--text3)}
+.stat.green .stat-val{color:var(--green)}
+.stat.amber .stat-val{color:var(--amber)}
+
+/* Search & filters */
+.toolbar{display:flex;gap:10px;margin-bottom:1.25rem;align-items:center}
+.search-wrap{position:relative;flex:1}
+.search-wrap input{width:100%;padding:8px 12px 8px 34px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:13px;outline:none;transition:border-color 0.12s}
+.search-wrap input:focus{border-color:var(--accent)}
+.search-wrap input::placeholder{color:var(--text3)}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;pointer-events:none}
+.diff-filters{display:flex;gap:6px}
+.diff-btn{font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;transition:all 0.12s}
+.diff-btn:hover{border-color:var(--border2);color:var(--text2)}
+.diff-btn.active-B{background:var(--green-bg);color:var(--green-text);border-color:var(--green)}
+.diff-btn.active-I{background:var(--amber-bg);color:var(--amber-text);border-color:var(--amber)}
+.diff-btn.active-A{background:var(--red-bg);color:var(--red-text);border-color:var(--red)}
+.diff-btn.active-all{background:var(--bg4);color:var(--text);border-color:var(--border2)}
+
+/* Category sections */
+.cat-section{margin-bottom:1rem;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.cat-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;cursor:pointer;user-select:none;transition:background 0.12s}
+.cat-header:hover{background:var(--bg3)}
+.cat-left{display:flex;align-items:center;gap:10px}
+.cat-name{font-size:13px;font-weight:500;color:var(--text)}
+.cat-right{display:flex;align-items:center;gap:8px}
+.cat-count{font-size:11px;color:var(--text3)}
+.cat-chevron{color:var(--text3);font-size:12px;transition:transform 0.2s}
+.cat-section.collapsed .cat-chevron{transform:rotate(-90deg)}
+.cat-progress{height:2px;background:var(--bg3)}
+.cat-progress-fill{height:100%;background:var(--green);transition:width 0.4s}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1px;background:var(--border)}
+.cat-section.collapsed .cards-grid{display:none}
+
+/* Cards */
+.card{background:var(--bg2);padding:12px 14px;transition:background 0.1s;position:relative}
+.card:hover{background:var(--bg3)}
+.card.done{opacity:0.35}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:3px}
+.card-num{font-size:10px;color:var(--text3);font-family:'Courier New',monospace;flex-shrink:0;margin-top:2px}
+.card-title{font-size:13px;font-weight:500;color:var(--text);line-height:1.35;flex:1}
+.diff-badge{font-size:9px;padding:2px 6px;border-radius:4px;flex-shrink:0;font-weight:600;letter-spacing:0.05em}
+.db-B{background:var(--green-bg);color:var(--green-text)}
+.db-I{background:var(--amber-bg);color:var(--amber-text)}
+.db-A{background:var(--red-bg);color:var(--red-text)}
+.card-meta{font-size:11px;color:var(--text3);margin-bottom:8px}
+.card-score{font-size:11px;color:var(--green-text);font-weight:600;margin-bottom:6px}
+.card-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.new-badge{font-size:9px;padding:1px 5px;border-radius:4px;background:var(--purple-bg);color:var(--purple-text);font-weight:600;margin-left:auto}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:100;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-lg);width:100%;max-width:680px;max-height:90vh;display:flex;flex-direction:column}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+.modal-title{font-size:15px;font-weight:600;color:var(--text)}
+.modal-tkt{font-size:11px;color:var(--text3);margin-top:2px}
+.modal-body{padding:20px;overflow-y:auto;flex:1}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+.modal-close{background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;line-height:1;padding:2px}
+.modal-close:hover{color:var(--text)}
+
+/* Prompt box */
+.prompt-box{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:12px;font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:14px;font-family:'Courier New',monospace;white-space:pre-wrap;word-break:break-word}
+
+/* Debrief area */
+.debrief-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px}
+.debrief-area{width:100%;min-height:200px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);color:var(--text);font-size:12px;padding:10px;font-family:'Courier New',monospace;resize:vertical;line-height:1.6;outline:none;transition:border-color 0.12s}
+.debrief-area:focus{border-color:var(--accent)}
+.debrief-area::placeholder{color:var(--text3)}
+.score-row{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.score-row label{font-size:12px;color:var(--text2);white-space:nowrap}
+.score-input{width:80px;padding:6px 10px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);color:var(--text);font-size:14px;text-align:center;outline:none;font-family:inherit}
+.score-input:focus{border-color:var(--accent)}
+.score-display{font-size:24px;font-weight:700;color:var(--green-text);margin-left:auto}
+
+/* Empty */
+.empty{padding:3rem;text-align:center;color:var(--text3);font-size:13px}
+
+/* Track header */
+.track-header{padding:8px 14px;background:var(--bg3);border-bottom:1px solid var(--border);font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase}
+
+/* Target-role filter, M365 tags, Phase 8 gating (v4) */
+.nav-btn.role-btn.active{background:var(--amber-bg);color:var(--amber-text);font-weight:500}
+.nav-btn.role-btn.active .cnt{background:var(--amber);color:#1a1205}
+.role-badge{font-size:9px;padding:1px 5px;border-radius:4px;background:var(--amber-bg);color:var(--amber-text);font-weight:600;letter-spacing:0.04em}
+.m365-badge{font-size:9px;padding:1px 5px;border-radius:4px;background:var(--teal-bg);color:var(--teal-text);font-weight:600;letter-spacing:0.04em}
+.gate-badge{font-size:9px;padding:1px 5px;border-radius:4px;background:var(--red-bg);color:var(--red-text);font-weight:600;letter-spacing:0.04em;border:1px solid #5a1a1a}
+.card.gated{box-shadow:inset 3px 0 0 var(--red)}
+.card-tags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.gate-note{display:none;background:var(--red-bg);border:1px solid #5a1a1a;border-radius:var(--radius);padding:10px 12px;font-size:12px;color:var(--red-text);line-height:1.55;margin-bottom:14px}
+.gate-note.show{display:block}
+.gate-note b{color:#fca5a5}
+.toggle-row{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:12px;color:var(--text2);cursor:pointer;border-radius:var(--radius)}
+.toggle-row:hover{background:var(--bg3)}
+.toggle-row input{accent-color:var(--amber);cursor:pointer}
+.toggle-hint{font-size:10px;color:var(--text3);padding:0 10px 4px}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="app">
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-title">SOC Launcher</div>
+    <div class="logo-sub">The Higher Ground — Learning Path</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Role Track</div>
+    <button class="nav-btn active" onclick="setTrack('all',this)">
+      <span class="dot" style="background:#4a5878"></span> All tracks
+      <span class="cnt" id="cnt-all">0</span>
+    </button>
+    <button class="nav-btn" onclick="setTrack('HD',this)">
+      <span class="dot" style="background:var(--green)"></span> Help Desk T1
+      <span class="cnt" id="cnt-HD">0</span>
+    </button>
+    <button class="nav-btn" onclick="setTrack('ESET',this)">
+      <span class="dot" style="background:var(--accent)"></span> ESET TSE 1
+      <span class="cnt" id="cnt-ESET">0</span>
+    </button>
+    <button class="nav-btn" onclick="setTrack('PSS',this)">
+      <span class="dot" style="background:var(--amber)"></span> Huntress PSS
+      <span class="cnt" id="cnt-PSS">0</span>
+    </button>
+    <button class="nav-btn" onclick="setTrack('SOC',this)">
+      <span class="dot" style="background:var(--red)"></span> SOC Tier 1
+      <span class="cnt" id="cnt-SOC">0</span>
+    </button>
+    <button class="nav-btn" onclick="setTrack('SS',this)">
+      <span class="dot" style="background:var(--purple)"></span> SOC Support Spec
+      <span class="cnt" id="cnt-SS">0</span>
+    </button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Target Role</div>
+    <button class="nav-btn role-btn" id="role-PSS" data-role="PSS" onclick="toggleRole('PSS')" title="Show only PSS-relevant tickets across all tracks (combines with track, status, difficulty and search)">
+      <span class="dot" style="background:var(--amber);box-shadow:0 0 0 2px var(--amber-bg)"></span> ★ PSS-relevant
+      <span class="cnt" id="cnt-role-PSS">0</span>
+    </button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Status</div>
+    <button class="nav-btn" onclick="setTrack('todo',this)">
+      <span class="dot" style="background:var(--text3)"></span> Not started
+      <span class="cnt" id="cnt-todo">0</span>
+    </button>
+    <button class="nav-btn" onclick="setTrack('done',this)">
+      <span class="dot" style="background:var(--green)"></span> Completed
+      <span class="cnt" id="cnt-done">0</span>
+    </button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Knowledge Gates</div>
+    <label class="toggle-row" title="Turn on once Phase 8 (M365/Entra identity security) content has been taught">
+      <input type="checkbox" id="phase8-toggle" onchange="setPhase8(this.checked)"> Phase 8 unlocked
+      <span class="cnt" id="cnt-gated" style="margin-left:auto;font-size:10px;padding:1px 6px;border-radius:8px;background:var(--bg5);color:var(--text3)">0</span>
+    </label>
+    <div class="toggle-hint" id="gate-hint">M365 tickets needing Phase 8 are marked 🔒</div>
+  </div>
+
+  <div class="nav-section" style="margin-top:auto">
+    <div class="nav-label">Data</div>
+    <button class="btn btn-sm" style="width:100%;margin-bottom:6px" onclick="exportData()">Export backup (copy text)</button>
+    <button class="btn btn-sm" style="width:100%;margin-bottom:6px" onclick="pasteImportData()">Import backup (paste text)</button>
+    <button class="btn btn-sm btn-danger" style="width:100%" onclick="resetAll()">Reset all progress</button>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="save-status" id="save-status">Loading...</div>
+    <div style="font-size:10px;color:var(--text3)">Progress saves automatically to browser storage</div>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="main">
+  <div class="stats-grid">
+    <div class="stat"><div class="stat-val" id="st-total">0</div><div class="stat-lbl">Total scenarios</div></div>
+    <div class="stat green"><div class="stat-val" id="st-done">0</div><div class="stat-lbl">Completed</div></div>
+    <div class="stat"><div class="stat-val" id="st-pct">0%</div><div class="stat-lbl">Progress</div></div>
+    <div class="stat amber"><div class="stat-val" id="st-avg">—</div><div class="stat-lbl">Avg score</div></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="search" placeholder="Search scenarios..." oninput="render()">
+    </div>
+    <div class="diff-filters">
+      <button class="diff-btn active-all" onclick="setDiff('all',this)">All</button>
+      <button class="diff-btn" onclick="setDiff('B',this)">Beginner</button>
+      <button class="diff-btn" onclick="setDiff('I',this)">Intermediate</button>
+      <button class="diff-btn" onclick="setDiff('A',this)">Advanced</button>
+    </div>
+  </div>
+
+  <div id="container"></div>
+</main>
+</div>
+
+<!-- Ticket Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modal-title"></div>
+        <div class="modal-tkt" id="modal-tkt"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="gate-note" id="modal-gate"></div>
+      <div class="debrief-label" style="margin-bottom:6px">Launch prompt — copy and paste into your roleplay Claude chat:</div>
+      <div class="prompt-box" id="modal-prompt"></div>
+      <button class="btn btn-primary" style="margin-bottom:18px;width:100%" onclick="copyPrompt()">Copy prompt to clipboard</button>
+
+      <div class="debrief-label">Log score (0–100):</div>
+      <div class="score-row">
+        <label for="score-input">Score after debrief:</label>
+        <input type="number" class="score-input" id="score-input" min="0" max="100" placeholder="—">
+        <div class="score-display" id="score-display">—</div>
+      </div>
+
+      <div class="debrief-label">Paste full ticket transcript + debrief here:</div>
+      <textarea class="debrief-area" id="debrief-input" placeholder="Paste the complete conversation from start to finish including customer messages, your responses, and the full supervisor debrief..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTicket()">Save ticket record</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SCENARIOS = [
+  // HELP DESK T1 — Account & Access
+  {id:'TKT-001',track:'HD',cat:'Account & Access',t:'Account locked out',d:'B',p:'Frustrated',isNew:false},
+  {id:'TKT-002',track:'HD',cat:'Account & Access',t:'Password reset — AD user',d:'B',p:'Cooperative',isNew:false},
+  {id:'TKT-003',track:'HD',cat:'Account & Access',t:'Password reset — M365 account',d:'B',p:'Non-technical',isNew:false,m365:true},
+  {id:'TKT-004',track:'HD',cat:'Account & Access',t:'MFA not working — Authenticator app',d:'I',p:'Anxious',isNew:false},
+  {id:'TKT-005',track:'HD',cat:'Account & Access',t:'MFA not working — SMS not received',d:'I',p:'Frustrated',isNew:false},
+  {id:'TKT-006',track:'HD',cat:'Account & Access',t:'New employee onboarding — full setup',d:'I',p:'Cooperative',isNew:false},
+  {id:'TKT-007',track:'HD',cat:'Account & Access',t:'Employee offboarding — account disable',d:'I',p:'Cooperative',isNew:false},
+  {id:'TKT-008',track:'HD',cat:'Account & Access',t:'Permission denied to shared folder',d:'B',p:'Frustrated',isNew:false},
+  {id:'TKT-009',track:'HD',cat:'Account & Access',t:'Distribution group add/remove request',d:'B',p:'Cooperative',isNew:false},
+  {id:'TKT-010',track:'HD',cat:'Account & Access',t:'Shared mailbox access not working',d:'I',p:'Impatient',isNew:false},
+  {id:'TKT-011',track:'HD',cat:'Account & Access',t:'Guest account access request — M365',d:'B',p:'Cooperative',isNew:true,m365:true},
+  {id:'TKT-012',track:'HD',cat:'Account & Access',t:'Conditional Access blocking sign-in',d:'I',p:'Frustrated',isNew:true,m365:true,gated:'phase8'},
+  {id:'TKT-013',track:'HD',cat:'Account & Access',t:'Admin account MFA reset — escalation',d:'A',p:'Anxious',isNew:true},
+  // Hardware
+  {id:'TKT-014',track:'HD',cat:'Hardware',t:'Laptop won\'t turn on',d:'B',p:'Anxious',isNew:false},
+  {id:'TKT-015',track:'HD',cat:'Hardware',t:'Monitor not displaying — no signal',d:'B',p:'Cooperative',isNew:false},
+  {id:'TKT-016',track:'HD',cat:'Hardware',t:'Keyboard or mouse not working',d:'B',p:'Non-technical',isNew:false},
+  {id:'TKT-017',track:'HD',cat:'Hardware',t:'Printer offline — local printer',d:'I',p:'Frustrated',isNew:false},
+  {id:'TKT-018',track:'HD',cat:'Hardware',t:'Printer offline — network printer',d:'I',p:'Impatient',isNew:false},
+  {id:'TKT-019',track:'HD',cat:'Hardware',t:'Printer output quality wrong',d:'B',p:'Cooperative',isNew:false},
+  {id:'TKT-020',track:'HD',cat:'Hardware',t:'USB device not recognized',d:'B',p:'Non-technical',isNew:false},
+  {id:'TKT-021',track:'HD',cat:'Hardware',t:'Docking station not working',d:'I',p:'Frustrated',isNew:false},
+  {id:'TKT-022',track:'HD',cat:'Hardware',t:'Webcam not detected in Teams call',d:'I',p:'Anxious',isNew:false},
+  {id:'TKT-023',track:'HD',cat:'Hardware',t:'Dual monitor setup not working',d:'B',p:'Non-technical',isNew:true},
+  {id:'TKT-024',track:'HD',cat:'Hardware',t:'Headset audio — no sound in one ear',d:'B',p:'Cooperative',isNew:true},
+  // Windows OS
+  {id:'TKT-025',track:'HD',cat:'Windows OS',t:'Windows Update failing — error code',d:'I',p:'Skeptical',isNew:false,role:['PSS']},
+  {id:'TKT-026',track:'HD',cat:'Windows OS',t:'Windows won\'t boot — recovery options',d:'A',p:'Anxious',isNew:false},
+  {id:'TKT-027',track:'HD',cat:'Windows OS',t:'BSOD — blue screen diagnosis',d:'A',p:'Frustrated',isNew:false},
+  {id:'TKT-028',track:'HD',cat:'Windows OS',t:'Slow PC — diagnosis and fix',d:'I',p:'Impatient',isNew:false,role:['PSS']},
+  {id:'TKT-029',track:'HD',cat:'Windows OS',t:'Disk full — cleanup walkthrough',d:'B',p:'Non-technical',isNew:false},
+  {id:'TKT-030',track:'HD',cat:'Windows OS',t:'Application won\'t open',d:'B',p:'Cooperative',isNew:false,role:['PSS']},
+  {id:'TKT-031',track:'HD',cat:'Windows OS',t:'User profile corruption',d:'A',p:'Frustrated',isNew:false,role:['PSS']},
+  {id:'TKT-032',track:'HD',cat:'Windows OS',t:'Windows Activation error — not genuine',d:'I',p:'Skeptical',isNew:true},
+  {id:'TKT-033',track:'HD',cat:'Windows OS',t:'Group Policy not applying to user',d:'I',p:'Cooperative',isNew:true,role:['PSS']},
+  {id:'TKT-034',track:'HD',cat:'Windows OS',t:'Missing desktop icons after Windows update',d:'B',p:'Confused',isNew:true},
+  // M365
+  {id:'TKT-035',track:'HD',cat:'Microsoft 365',t:'Outlook not connecting to Exchange',d:'I',p:'Frustrated',isNew:false},
+  {id:'TKT-036',track:'HD',cat:'Microsoft 365',t:'Email stuck in outbox',d:'B',p:'Cooperative',isNew:false},
+  {id:'TKT-037',track:'HD',cat:'Microsoft 365',t:'Calendar not syncing across devices',d:'I',p:'Non-technical',isNew:false},
+  {id:'TKT-038',track:'HD',cat:'Microsoft 365',t:'Teams audio not working in meeting',d:'I',p:'Anxious',isNew:false},
+  {id:'TKT-039',track:'HD',cat:'Microsoft 365',t:'OneDrive sync errors',d:'I',p:'Frustrated',isNew:false},
+  {id:'TKT-040',track:'HD',cat:'Microsoft 365',t:'SharePoint access denied',d:'I',p:'Impatient',isNew:false},
+  {id:'TKT-041',track:'HD',cat:'Microsoft 365',t:'M365 license assignment request',d:'B',p:'Cooperative',isNew:false,m365:true},
+  {id:'TKT-042',track:'HD',cat:'Microsoft 365',t:'Teams screen share not working',d:'B',p:'Anxious',isNew:true},
+  {id:'TKT-043',track:'HD',cat:'Microsoft 365',t:'Outlook profile rebuild — OST corruption',d:'I',p:'Frustrated',isNew:true},
+  {id:'TKT-044',track:'HD',cat:'Microsoft 365',t:'Teams meeting recording missing',d:'I',p:'Impatient',isNew:true},
+  // Network
+  {id:'TKT-045',track:'HD',cat:'Network & Connectivity',t:'No internet — full diagnosis flow',d:'I',p:'Frustrated',isNew:false},
+  {id:'TKT-046',track:'HD',cat:'Network & Connectivity',t:'Connected to WiFi but no internet',d:'I',p:'Non-technical',isNew:false},
+  {id:'TKT-047',track:'HD',cat:'Network & Connectivity',t:'Can\'t reach internal server by name',d:'A',p:'Skeptical',isNew:false},
+  {id:'TKT-048',track:'HD',cat:'Network & Connectivity',t:'VPN not connecting',d:'I',p:'Frustrated',isNew:false},
+  {id:'TKT-049',track:'HD',cat:'Network & Connectivity',t:'VPN connected but no internal access',d:'A',p:'Frustrated',isNew:false},
+  {id:'TKT-050',track:'HD',cat:'Network & Connectivity',t:'Network share not mapping on login',d:'I',p:'Cooperative',isNew:false,role:['PSS']},
+  {id:'TKT-051',track:'HD',cat:'Network & Connectivity',t:'IP conflict on network',d:'A',p:'Skeptical',isNew:false},
+  {id:'TKT-052',track:'HD',cat:'Network & Connectivity',t:'DNS not resolving — specific domain',d:'I',p:'Technical',isNew:true},
+  {id:'TKT-053',track:'HD',cat:'Network & Connectivity',t:'Slow network — single user vs office-wide',d:'I',p:'Impatient',isNew:true},
+  // Email & Security
+  {id:'TKT-054',track:'HD',cat:'Email & Security',t:'Phishing email received — what to do',d:'B',p:'Anxious',isNew:false},
+  {id:'TKT-055',track:'HD',cat:'Email & Security',t:'User clicked phishing link — response',d:'A',p:'Panicked',isNew:false},
+  {id:'TKT-056',track:'HD',cat:'Email & Security',t:'Suspicious email — investigate',d:'I',p:'Cooperative',isNew:false},
+  {id:'TKT-057',track:'HD',cat:'Email & Security',t:'Account compromise suspected',d:'A',p:'Panicked',isNew:false},
+  {id:'TKT-058',track:'HD',cat:'Email & Security',t:'Email blocked by spam filter — false positive',d:'B',p:'Frustrated',isNew:true},
+  {id:'TKT-059',track:'HD',cat:'Email & Security',t:'User receiving spoofed emails — impersonation',d:'I',p:'Anxious',isNew:true},
+  // ESET TSE 1
+  {id:'TKT-060',track:'ESET',cat:'Installation & Activation',t:'Clean install fails on Windows 11',d:'I',p:'Frustrated',isNew:false,role:['PSS']},
+  {id:'TKT-061',track:'ESET',cat:'Installation & Activation',t:'License key not activating',d:'B',p:'Cooperative',isNew:false},
+  {id:'TKT-062',track:'ESET',cat:'Installation & Activation',t:'Upgrade breaking existing settings',d:'I',p:'Frustrated',isNew:false},
+  {id:'TKT-063',track:'ESET',cat:'Installation & Activation',t:'Silent install via GPO not deploying',d:'A',p:'Skeptical',isNew:false,role:['PSS']},
+  {id:'TKT-064',track:'ESET',cat:'Installation & Activation',t:'ESET conflicting with existing AV',d:'I',p:'Frustrated',isNew:false,role:['PSS']},
+  {id:'TKT-065',track:'ESET',cat:'Installation & Activation',t:'ESET install fails — macOS Ventura/Sonoma',d:'I',p:'Frustrated',isNew:true,role:['PSS']},
+  {id:'TKT-066',track:'ESET',cat:'Installation & Activation',t:'License seat count exceeded',d:'B',p:'Cooperative',isNew:true},
+  {id:'TKT-067',track:'ESET',cat:'Installation & Activation',t:'Remote deployment via ESET Protect fails',d:'A',p:'Technical',isNew:true,role:['PSS']},
+  {id:'TKT-068',track:'ESET',cat:'Detection & Malware',t:'False positive — legit software flagged',d:'I',p:'Frustrated',isNew:false,role:['PSS']},
+  {id:'TKT-069',track:'ESET',cat:'Detection & Malware',t:'Real detection customer thinks is FP',d:'A',p:'Skeptical',isNew:false},
+  {id:'TKT-070',track:'ESET',cat:'Detection & Malware',t:'Malware cleaned but keeps returning',d:'A',p:'Anxious',isNew:false},
+  {id:'TKT-071',track:'ESET',cat:'Detection & Malware',t:'ESET quarantined file customer needs',d:'I',p:'Frustrated',isNew:false,role:['PSS']},
+  {id:'TKT-072',track:'ESET',cat:'Detection & Malware',t:'Customer found malware ESET missed',d:'A',p:'Skeptical',isNew:false},
+  {id:'TKT-073',track:'ESET',cat:'Detection & Malware',t:'PUA — potentially unwanted app handling',d:'I',p:'Cooperative',isNew:false},
+  {id:'TKT-074',track:'ESET',cat:'Detection & Malware',t:'Fileless malware detection — ESET behavior shield',d:'A',p:'Technical',isNew:true},
+  {id:'TKT-075',track:'ESET',cat:'Detection & Malware',t:'ESET Liveguard sandbox submission walkthrough',d:'I',p:'Cooperative',isNew:true},
+  {id:'TKT-076',track:'ESET',cat:'Updates & Definitions',t:'Definition updates failing — error code',d:'I',p:'Frustrated',isNew:false},
+  {id:'TKT-077',track:'ESET',cat:'Updates & Definitions',t:'Update server unreachable behind proxy',d:'A',p:'Technical',isNew:false},
+  {id:'TKT-078',track:'ESET',cat:'Updates & Definitions',t:'Stuck on old detection engine version',d:'I',p:'Cooperative',isNew:false},
+  {id:'TKT-079',track:'ESET',cat:'Updates & Definitions',t:'Update failing one machine in domain',d:'A',p:'Skeptical',isNew:false},
+  {id:'TKT-080',track:'ESET',cat:'Firewall & Network',t:'ESET firewall blocking legit application',d:'I',p:'Frustrated',isNew:false,role:['PSS']},
+  {id:'TKT-081',track:'ESET',cat:'Firewall & Network',t:'Web protection blocking trusted site',d:'I',p:'Impatient',isNew:false},
+  {id:'TKT-082',track:'ESET',cat:'Firewall & Network',t:'Banking protection not loading in browser',d:'I',p:'Anxious',isNew:false},
+  {id:'TKT-083',track:'ESET',cat:'Firewall & Network',t:'ESET interfering with VPN connectivity',d:'I',p:'Frustrated',isNew:false},
+  {id:'TKT-084',track:'ESET',cat:'Firewall & Network',t:'Network protection blocking internal shares',d:'A',p:'Technical',isNew:false},
+  {id:'TKT-085',track:'ESET',cat:'Firewall & Network',t:'ESET blocking PowerShell script — legitimate admin task',d:'I',p:'Frustrated',isNew:true,role:['PSS']},
+  {id:'TKT-086',track:'ESET',cat:'Performance',t:'ESET causing high CPU usage',d:'I',p:'Frustrated',isNew:false,role:['PSS']},
+  {id:'TKT-087',track:'ESET',cat:'Performance',t:'Real-time scan slowing specific app',d:'I',p:'Impatient',isNew:false,role:['PSS']},
+  {id:'TKT-088',track:'ESET',cat:'Performance',t:'Boot time increased after ESET install',d:'I',p:'Skeptical',isNew:false},
+  {id:'TKT-089',track:'ESET',cat:'Performance',t:'ESET scan exclusions to improve performance',d:'I',p:'Cooperative',isNew:true,role:['PSS']},
+  {id:'TKT-090',track:'ESET',cat:'AV Conflicts',t:'Windows Defender not properly disabled',d:'I',p:'Technical',isNew:false,role:['PSS']},
+  {id:'TKT-091',track:'ESET',cat:'AV Conflicts',t:'Malwarebytes conflicting with ESET',d:'I',p:'Frustrated',isNew:false,role:['PSS']},
+  {id:'TKT-092',track:'ESET',cat:'AV Conflicts',t:'Third party firewall conflicting with ESET',d:'A',p:'Technical',isNew:false,role:['PSS']},
+  {id:'TKT-093',track:'ESET',cat:'AV Conflicts',t:'RMM tool flagged by ESET',d:'I',p:'Frustrated',isNew:false,role:['PSS']},
+  {id:'TKT-094',track:'ESET',cat:'AV Conflicts',t:'CrowdStrike + ESET dual-deployment conflict',d:'A',p:'Technical',isNew:true,role:['PSS']},
+  {id:'TKT-095',track:'ESET',cat:'Platform Specific',t:'macOS — System Extension blocked',d:'A',p:'Frustrated',isNew:false,role:['PSS']},
+  {id:'TKT-096',track:'ESET',cat:'Platform Specific',t:'Android — battery drain after install',d:'B',p:'Cooperative',isNew:false},
+  {id:'TKT-097',track:'ESET',cat:'Platform Specific',t:'Linux — command line management',d:'A',p:'Technical',isNew:false,role:['PSS']},
+  {id:'TKT-098',track:'ESET',cat:'Platform Specific',t:'macOS — ESET blocking kernel extension MDM profile',d:'A',p:'Technical',isNew:true,role:['PSS']},
+  {id:'TKT-099',track:'ESET',cat:'Platform Specific',t:'iOS — ESET Mobile Security enrollment issue',d:'B',p:'Non-technical',isNew:true},
+  // HUNTRESS PSS
+  {id:'TKT-100',track:'PSS',cat:'Agent Issues',t:'Agent offline — single host',d:'B',p:'Cooperative',isNew:false,role:['PSS']},
+  {id:'TKT-101',track:'PSS',cat:'Agent Issues',t:'Agent offline — multiple hosts',d:'I',p:'Frustrated',isNew:false,role:['PSS']},
+  {id:'TKT-102',track:'PSS',cat:'Agent Issues',t:'Agent not installing — Windows version',d:'I',p:'Frustrated',isNew:false,role:['PSS']},
+  {id:'TKT-103',track:'PSS',cat:'Agent Issues',t:'Agent install blocked by GPO',d:'A',p:'Technical',isNew:false,role:['PSS']},
+  {id:'TKT-104',track:'PSS',cat:'Agent Issues',t:'Agent install blocked by existing AV',d:'I',p:'Frustrated',isNew:false,role:['PSS']},
+  {id:'TKT-105',track:'PSS',cat:'Agent Issues',t:'Agent showing wrong hostname in portal',d:'I',p:'Cooperative',isNew:false,role:['PSS']},
+  {id:'TKT-106',track:'PSS',cat:'Agent Issues',t:'Agent version outdated — won\'t update',d:'I',p:'Cooperative',isNew:false,role:['PSS']},
+  {id:'TKT-107',track:'PSS',cat:'Agent Issues',t:'Agent high CPU or memory usage',d:'I',p:'Frustrated',isNew:false,role:['PSS']},
+  {id:'TKT-108',track:'PSS',cat:'Agent Issues',t:'Agent not checking in — firewall egress blocked',d:'I',p:'Technical',isNew:true,role:['PSS']},
+  {id:'TKT-109',track:'PSS',cat:'Agent Issues',t:'Agent installed but not visible in portal',d:'I',p:'Confused',isNew:true,role:['PSS']},
+  {id:'TKT-110',track:'PSS',cat:'Detection & Alerts',t:'Huntress flagged a process — is it real?',d:'I',p:'Anxious',isNew:false,role:['PSS']},
+  {id:'TKT-111',track:'PSS',cat:'Detection & Alerts',t:'Managed AV detected something — help',d:'I',p:'Anxious',isNew:false,role:['PSS']},
+  {id:'TKT-112',track:'PSS',cat:'Detection & Alerts',t:'Ransomware canary triggered — panic',d:'A',p:'Panicked',isNew:false,role:['PSS']},
+  {id:'TKT-113',track:'PSS',cat:'Detection & Alerts',t:'Process insights showing odd behavior',d:'A',p:'Skeptical',isNew:false,role:['PSS']},
+  {id:'TKT-114',track:'PSS',cat:'Detection & Alerts',t:'Multiple alerts same host — related?',d:'A',p:'Technical',isNew:false,role:['PSS']},
+  {id:'TKT-115',track:'PSS',cat:'Detection & Alerts',t:'Alert on domain controller — escalate',d:'A',p:'Panicked',isNew:false,role:['PSS']},
+  {id:'TKT-116',track:'PSS',cat:'Detection & Alerts',t:'SAT phishing simulation flagged by Huntress',d:'I',p:'Confused',isNew:true,role:['PSS']},
+  {id:'TKT-117',track:'PSS',cat:'Detection & Alerts',t:'Persistent footholds report — walk partner through findings',d:'A',p:'Anxious',isNew:true,role:['PSS']},
+  {id:'TKT-118',track:'PSS',cat:'Managed Antivirus',t:'Defender not enabling through Huntress',d:'I',p:'Frustrated',isNew:false,role:['PSS']},
+  {id:'TKT-119',track:'PSS',cat:'Managed Antivirus',t:'Managed AV conflict with third party AV',d:'I',p:'Frustrated',isNew:false,role:['PSS']},
+  {id:'TKT-120',track:'PSS',cat:'Managed Antivirus',t:'Managed AV quarantined legit file',d:'I',p:'Frustrated',isNew:false,role:['PSS']},
+  {id:'TKT-121',track:'PSS',cat:'Managed Antivirus',t:'Exclusions not applying correctly',d:'I',p:'Technical',isNew:false,role:['PSS']},
+  {id:'TKT-122',track:'PSS',cat:'Managed Antivirus',t:'Defender policy override not applying via Huntress',d:'I',p:'Technical',isNew:true,role:['PSS']},
+  {id:'TKT-123',track:'PSS',cat:'Deployment & RMM',t:'NinjaOne deployment script failing',d:'A',p:'Technical',isNew:false,role:['PSS']},
+  {id:'TKT-124',track:'PSS',cat:'Deployment & RMM',t:'ConnectWise not deploying to all machines',d:'A',p:'Frustrated',isNew:false,role:['PSS']},
+  {id:'TKT-125',track:'PSS',cat:'Deployment & RMM',t:'Mass deployment to new client',d:'A',p:'Cooperative',isNew:false,role:['PSS']},
+  {id:'TKT-126',track:'PSS',cat:'Deployment & RMM',t:'Datto RMM deployment — agent silently failing',d:'A',p:'Frustrated',isNew:true,role:['PSS']},
+  {id:'TKT-127',track:'PSS',cat:'Deployment & RMM',t:'Verifying deployment coverage — gaps in portal',d:'I',p:'Cooperative',isNew:true,role:['PSS']},
+  {id:'TKT-128',track:'PSS',cat:'Isolation & Response',t:'How to isolate a host through Huntress',d:'I',p:'Anxious',isNew:false,role:['PSS']},
+  {id:'TKT-129',track:'PSS',cat:'Isolation & Response',t:'Isolated host needs to be released',d:'I',p:'Cooperative',isNew:false,role:['PSS']},
+  {id:'TKT-130',track:'PSS',cat:'Isolation & Response',t:'Customer isolated wrong host — recover',d:'A',p:'Panicked',isNew:false,role:['PSS']},
+  {id:'TKT-131',track:'PSS',cat:'Isolation & Response',t:'Post-isolation steps — what\'s next',d:'I',p:'Anxious',isNew:false,role:['PSS']},
+  {id:'TKT-132',track:'PSS',cat:'Isolation & Response',t:'Isolation during business hours — minimize disruption',d:'I',p:'Impatient',isNew:true,role:['PSS']},
+  // SOC TIER 1
+  {id:'TKT-133',track:'SOC',cat:'Alert Triage',t:'Brute force alert — 4625 spike',d:'I',p:'Cooperative',isNew:false},
+  {id:'TKT-134',track:'SOC',cat:'Alert Triage',t:'Account lockout storm — multiple users',d:'I',p:'Cooperative',isNew:false},
+  {id:'TKT-135',track:'SOC',cat:'Alert Triage',t:'Suspicious PowerShell — Word spawning PS',d:'A',p:'Cooperative',isNew:false},
+  {id:'TKT-136',track:'SOC',cat:'Alert Triage',t:'Unsigned process detected — investigate',d:'A',p:'Cooperative',isNew:false,role:['PSS']},
+  {id:'TKT-137',track:'SOC',cat:'Alert Triage',t:'Lateral movement — unusual login patterns',d:'A',p:'Cooperative',isNew:false},
+  {id:'TKT-138',track:'SOC',cat:'Alert Triage',t:'Ransomware canary triggered — contain',d:'A',p:'Cooperative',isNew:false},
+  {id:'TKT-139',track:'SOC',cat:'Alert Triage',t:'Data exfiltration — large outbound transfer',d:'A',p:'Cooperative',isNew:false},
+  {id:'TKT-140',track:'SOC',cat:'Alert Triage',t:'Phishing email — malicious attachment opened',d:'I',p:'Cooperative',isNew:false},
+  {id:'TKT-141',track:'SOC',cat:'Alert Triage',t:'New service installed — Event ID 7045',d:'I',p:'Cooperative',isNew:false,role:['PSS']},
+  {id:'TKT-142',track:'SOC',cat:'Alert Triage',t:'Scheduled task created — persistence',d:'A',p:'Cooperative',isNew:false,role:['PSS']},
+  {id:'TKT-143',track:'SOC',cat:'Alert Triage',t:'Pass-the-hash attack — Event ID 4624 type 3',d:'A',p:'Cooperative',isNew:true},
+  {id:'TKT-144',track:'SOC',cat:'Alert Triage',t:'DCSync attempt detected — Mimikatz indicator',d:'A',p:'Cooperative',isNew:true},
+  {id:'TKT-145',track:'SOC',cat:'Alert Triage',t:'Living off the land — certutil or bitsadmin abuse',d:'A',p:'Cooperative',isNew:true},
+  {id:'TKT-146',track:'SOC',cat:'Alert Triage',t:'Beacon activity — periodic outbound traffic pattern',d:'A',p:'Cooperative',isNew:true},
+  {id:'TKT-147',track:'SOC',cat:'Alert Triage',t:'Kerberoasting — SPN request spike',d:'A',p:'Cooperative',isNew:true},
+  {id:'TKT-148',track:'SOC',cat:'Threat Intel & Context',t:'IOC lookup — is this IP known malicious?',d:'I',p:'Cooperative',isNew:true},
+  {id:'TKT-149',track:'SOC',cat:'Threat Intel & Context',t:'CVE announced — assess impact on monitored endpoints',d:'I',p:'Cooperative',isNew:true},
+  {id:'TKT-150',track:'SOC',cat:'Threat Intel & Context',t:'MITRE ATT&CK mapping — what technique is this?',d:'I',p:'Cooperative',isNew:true},
+  {id:'TKT-151',track:'SOC',cat:'Threat Intel & Context',t:'Threat actor TTP briefing for a partner',d:'A',p:'Cooperative',isNew:true},
+  // SOC SUPPORT SPEC
+  {id:'TKT-152',track:'SS',cat:'Partner Communication',t:'Partner confused by incident report',d:'B',p:'Non-technical',isNew:false},
+  {id:'TKT-153',track:'SS',cat:'Partner Communication',t:'Partner escalating — SOC took too long',d:'I',p:'Frustrated',isNew:false},
+  {id:'TKT-154',track:'SS',cat:'Partner Communication',t:'Partner wants to understand log data',d:'I',p:'Technical',isNew:false},
+  {id:'TKT-155',track:'SS',cat:'Partner Communication',t:'Partner disputes SOC finding',d:'A',p:'Skeptical',isNew:false},
+  {id:'TKT-156',track:'SS',cat:'Partner Communication',t:'Lead call — high severity active incident',d:'A',p:'Panicked',isNew:false},
+  {id:'TKT-157',track:'SS',cat:'Partner Communication',t:'Explain detection gap to partner',d:'I',p:'Frustrated',isNew:false},
+  {id:'TKT-158',track:'SS',cat:'Partner Communication',t:'Partner wants SLA clarification after missed alert',d:'I',p:'Frustrated',isNew:true},
+  {id:'TKT-159',track:'SS',cat:'Partner Communication',t:'Onboarding new partner — set expectations call',d:'B',p:'Cooperative',isNew:true},
+  {id:'TKT-160',track:'SS',cat:'SIEM & Log Questions',t:'Partner asks why event isn\'t in SIEM',d:'I',p:'Technical',isNew:false},
+  {id:'TKT-161',track:'SS',cat:'SIEM & Log Questions',t:'Partner asks what data sources are covered',d:'B',p:'Cooperative',isNew:false},
+  {id:'TKT-162',track:'SS',cat:'SIEM & Log Questions',t:'Partner wants to run own log search',d:'I',p:'Technical',isNew:false},
+  {id:'TKT-163',track:'SS',cat:'SIEM & Log Questions',t:'Log gap causing missed detection',d:'A',p:'Frustrated',isNew:false},
+  {id:'TKT-164',track:'SS',cat:'SIEM & Log Questions',t:'Retention period question — how far back can we search?',d:'B',p:'Cooperative',isNew:true},
+  {id:'TKT-165',track:'SS',cat:'Identity & M365',t:'Suspicious inbox rule found — partner call',d:'I',p:'Anxious',isNew:false,m365:true,gated:'phase8'},
+  {id:'TKT-166',track:'SS',cat:'Identity & M365',t:'Account forwarding all email externally',d:'A',p:'Panicked',isNew:false,m365:true,gated:'phase8'},
+  {id:'TKT-167',track:'SS',cat:'Identity & M365',t:'MFA bypass detected — Entra alert',d:'A',p:'Panicked',isNew:false,m365:true,gated:'phase8'},
+  {id:'TKT-168',track:'SS',cat:'Identity & M365',t:'Compromised account — identity IR walkthrough',d:'A',p:'Panicked',isNew:false,m365:true,gated:'phase8'},
+  {id:'TKT-169',track:'SS',cat:'Identity & M365',t:'Partner asks about Entra sign-in anomaly',d:'I',p:'Technical',isNew:false,m365:true,gated:'phase8'},
+  {id:'TKT-170',track:'SS',cat:'Identity & M365',t:'OAuth app granted excessive permissions — review',d:'A',p:'Technical',isNew:true,m365:true,gated:'phase8'},
+  {id:'TKT-171',track:'SS',cat:'Identity & M365',t:'Entra ID — impossible travel alert triage',d:'I',p:'Anxious',isNew:true,m365:true,gated:'phase8'},
+  {id:'TKT-172',track:'SS',cat:'Identity & M365',t:'Global admin account without MFA — risk conversation',d:'I',p:'Skeptical',isNew:true,m365:true,gated:'phase8'},
+  {id:'TKT-173',track:'SS',cat:'Incident Management',t:'Facilitate group call — multi-party incident',d:'A',p:'Panicked',isNew:false},
+  {id:'TKT-174',track:'SS',cat:'Incident Management',t:'Document timeline during live IR',d:'I',p:'Cooperative',isNew:false},
+  {id:'TKT-175',track:'SS',cat:'Incident Management',t:'Set priorities — multiple active incidents',d:'A',p:'Frustrated',isNew:false},
+  {id:'TKT-176',track:'SS',cat:'Incident Management',t:'Partner wants post-incident summary',d:'I',p:'Cooperative',isNew:false},
+  {id:'TKT-177',track:'SS',cat:'Incident Management',t:'Escalate to SOC engineering — product gap',d:'I',p:'Cooperative',isNew:false},
+  {id:'TKT-178',track:'SS',cat:'Incident Management',t:'Ransomware response — coordinate containment call',d:'A',p:'Panicked',isNew:true},
+  {id:'TKT-179',track:'SS',cat:'Incident Management',t:'Legal hold request during active investigation',d:'A',p:'Cooperative',isNew:true},
+  {id:'TKT-180',track:'SS',cat:'Product Behavior',t:'Partner says detection fired incorrectly',d:'I',p:'Skeptical',isNew:false},
+  {id:'TKT-181',track:'SS',cat:'Product Behavior',t:'Partner asks why alert auto-resolved',d:'I',p:'Confused',isNew:false},
+  {id:'TKT-182',track:'SS',cat:'Product Behavior',t:'Agent behavior unexpected after update',d:'I',p:'Frustrated',isNew:false,role:['PSS']},
+  {id:'TKT-183',track:'SS',cat:'Product Behavior',t:'Partner wants to know detection coverage',d:'B',p:'Cooperative',isNew:false},
+  {id:'TKT-184',track:'SS',cat:'Product Behavior',t:'Alert suppression request — explain risks',d:'I',p:'Impatient',isNew:true},
+  // HELP DESK T1 — Zendesk Basics (PSS posting tooling)
+  {id:'TKT-185',track:'HD',cat:'Zendesk Basics',t:'Zendesk — log a new ticket from a phone call',d:'B',p:'Impatient',isNew:true,role:['PSS'],ctx:'Zendesk Support agent workspace. Caller has no existing ticket; I must create one with correct requester, subject, description, type, priority and tags while keeping the caller on the line.'},
+  {id:'TKT-186',track:'HD',cat:'Zendesk Basics',t:'Zendesk — triage the new-ticket queue (priority & type)',d:'B',p:'Cooperative',isNew:true,role:['PSS'],ctx:'Zendesk Support. A team lead hands me 6 unassigned tickets in the "Unassigned" view; I must set type (question/incident/problem/task) and priority (low/normal/high/urgent), justify the order, and assign or route them.'},
+  {id:'TKT-187',track:'HD',cat:'Zendesk Basics',t:'Zendesk — apply and personalize a macro',d:'B',p:'Non-technical',isNew:true,role:['PSS'],ctx:'Zendesk Support. Customer asks a common how-to question; a shared macro exists. I must apply the macro, personalize it, confirm what fields/status it changes, and avoid sending a canned reply that misses the actual question.'},
+  {id:'TKT-188',track:'HD',cat:'Zendesk Basics',t:'Zendesk — answer with a KB article / flag a missing one',d:'B',p:'Confused',isNew:true,role:['PSS'],ctx:'Zendesk Support + Guide (Help Center). I should search the knowledge base, link the right article, check it actually resolved the issue, and propose a new or updated article (title, outline) if coverage is missing.'},
+  {id:'TKT-189',track:'HD',cat:'Zendesk Basics',t:'Zendesk — escalate to Tier 2 with a clean internal note',d:'B',p:'Frustrated',isNew:true,role:['PSS'],ctx:'Zendesk Support. Issue is beyond Tier 1. I must write an internal note (summary, steps tried, evidence, impact, ask), reassign to the correct group, set status to On-hold/Open appropriately, and set expectations with the customer via public reply.'},
+  {id:'TKT-190',track:'HD',cat:'Zendesk Basics',t:'Zendesk — SLA breach warning: work your views',d:'B',p:'Impatient',isNew:true,role:['PSS'],ctx:'Zendesk Support. Several tickets in my views show SLA targets about to breach (first reply / next reply). Customer on one of them is chasing an update. I must prioritize by SLA, send meaningful updates, and use statuses (Pending/On-hold/Solved) correctly.'},
+  // HELP DESK T1 — Google Workspace Admin (PSS posting tooling)
+  {id:'TKT-191',track:'HD',cat:'Google Workspace Admin',t:'Google Workspace — create a new user account',d:'B',p:'Cooperative',isNew:true,role:['PSS'],ctx:'Google Admin console (admin.google.com). Manager requests an account for a new hire starting Monday: correct primary email, org unit, license, temporary password with change-at-next-sign-in, and group memberships.'},
+  {id:'TKT-192',track:'HD',cat:'Google Workspace Admin',t:'Google Workspace — group membership & group email not delivering',d:'B',p:'Frustrated',isNew:true,role:['PSS'],ctx:'Google Admin console > Directory > Groups (and Google Groups settings). User was "added" to a team group but receives none of its email; check membership, role, delivery settings and who-can-post permissions.'},
+  {id:'TKT-193',track:'HD',cat:'Google Workspace Admin',t:'Google Workspace — find it in the Admin console',d:'B',p:'Confused',isNew:true,role:['PSS'],ctx:'Google Admin console navigation. A new office admin needs to find where to manage users, groups, org units, Apps > Google Workspace service settings, Devices and Reporting/Audit logs. I must guide them clearly by menu path.'},
+  {id:'TKT-194',track:'HD',cat:'Google Workspace Admin',t:'Google Workspace — password reset & lost 2-Step Verification',d:'B',p:'Anxious',isNew:true,role:['PSS'],ctx:'Google Admin console > Users. User lost their phone and cannot pass 2-Step Verification. I must verify identity first, reset the password and/or generate backup verification codes, and explain re-enrolling 2SV.'},
+  {id:'TKT-195',track:'HD',cat:'Google Workspace Admin',t:'Google Workspace — Gmail not receiving external email',d:'B',p:'Frustrated',isNew:true,role:['PSS'],ctx:'Google Admin console > Reporting > Email Log Search, plus Gmail settings. A user says a vendor\'s emails never arrive. I must gather sender/time/subject, check Email Log Search, spam/quarantine, and routing/filters before escalating.'},
+  {id:'TKT-196',track:'HD',cat:'Google Workspace Admin',t:'Google Workspace — app or Drive unavailable (license / OU service off)',d:'B',p:'Non-technical',isNew:true,role:['PSS'],ctx:'Google Admin console > Billing/Licenses and Apps > Google Workspace service status per org unit. User sees "you do not have access" for Drive or Meet; cause is a missing license or the service being off for their OU.'},
+];
+
+const TRACK_LABELS = {HD:'Help Desk T1',ESET:'ESET TSE 1',PSS:'Huntress PSS',SOC:'SOC Tier 1',SS:'SOC Support Spec'};
+const TRACK_COLORS = {HD:'var(--green)',ESET:'var(--accent)',PSS:'var(--amber)',SOC:'var(--red)',SS:'var(--purple)'};
+const STORAGE_KEY = 'soc_launcher_v1';
+const SETTINGS_KEY = 'soc_launcher_settings_v1'; // separate key so the v1 records key is untouched
+const GATES = {
+  phase8: {label:'Phase 8', note:'Requires Phase 8 content (M365 / Entra ID identity security: malicious inbox rules & forwarding, Entra sign-in log and risk/anomaly analysis, Conditional Access, MFA bypass / token theft, OAuth consent abuse, identity IR). Not yet taught — you are currently in Phase 2. You can still launch it for a preview, but score it as a stretch attempt rather than a readiness signal.'}
+};
+const ROLE_LABELS = {PSS:'PSS'};
+
+let state = {records:{}, filter:'all', diff:'all', role:'all', unlocked:{phase8:false}};
+
+function hasRole(s, r) { return Array.isArray(s.role) && s.role.includes(r); }
+function isGated(s) { return !!(s.gated && !state.unlocked[s.gated]); }
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if(raw) { const s = JSON.parse(raw); if(s && s.unlocked) state.unlocked = Object.assign({phase8:false}, s.unlocked); }
+  } catch(e) {}
+  const tg = document.getElementById('phase8-toggle');
+  if(tg) tg.checked = !!state.unlocked.phase8;
+}
+
+function saveSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({unlocked: state.unlocked})); } catch(e) {}
+}
+
+function setPhase8(on) {
+  state.unlocked.phase8 = !!on;
+  saveSettings();
+  render();
+}
+
+function toggleRole(r) {
+  state.role = state.role === r ? 'all' : r;
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.toggle('active', b.dataset.role === state.role));
+  render();
+}
+let activeModal = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) { const s = JSON.parse(raw); state.records = s.records || {}; }
+    document.getElementById('save-status').textContent = 'Progress loaded';
+    document.getElementById('save-status').className = 'save-status ok';
+  } catch(e) {
+    document.getElementById('save-status').textContent = 'Starting fresh';
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({records: state.records}));
+    const t = new Date().toLocaleTimeString();
+    const el = document.getElementById('save-status');
+    el.textContent = 'Saved ' + t;
+    el.className = 'save-status ok';
+  } catch(e) {
+    const el = document.getElementById('save-status');
+    el.textContent = 'Save failed — export backup';
+    el.className = 'save-status err';
+  }
+}
+
+function exportData() {
+  const data = JSON.stringify({version:1, exported: new Date().toISOString(), records: state.records, settings: {unlocked: state.unlocked}}, null, 2);
+  const modal = document.createElement('div');
+  modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:9999;display:flex;align-items:center;justify-content:center;';
+  modal.innerHTML = `
+    <div style="background:#1e1e1e;border:1px solid #444;border-radius:8px;padding:20px;width:90%;max-width:700px;max-height:80vh;display:flex;flex-direction:column;">
+      <h3 style="color:#fff;margin:0 0 10px 0;">Backup Data — Copy This Text</h3>
+      <p style="color:#aaa;font-size:13px;margin:0 0 10px 0;">Click inside the box, select all (Ctrl+A), copy (Ctrl+C), then paste into a new .txt file on your computer to save your backup.</p>
+      <textarea readonly style="width:100%;flex:1;min-height:300px;background:#111;color:#0f0;font-family:monospace;font-size:12px;padding:10px;border:1px solid #444;border-radius:4px;resize:vertical;" onclick="this.select()">${data.replace(/</g,'&lt;')}</textarea>
+      <div style="display:flex;gap:10px;margin-top:12px;">
+        <button class="btn btn-sm" onclick="this.closest('div[style*=fixed]').parentElement.querySelector('textarea').select(); document.execCommand('copy'); this.textContent='Copied!'; setTimeout(()=>this.textContent='Select All + Copy',1500)" style="flex:1;">Select All + Copy</button>
+        <button class="btn btn-sm" onclick="this.closest('div[style*=fixed]').remove()" style="flex:1;">Close</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  const ta = modal.querySelector('textarea');
+  ta.focus();
+  ta.select();
+}
+
+function pasteImportData() {
+  const modal = document.createElement('div');
+  modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:9999;display:flex;align-items:center;justify-content:center;';
+  modal.innerHTML = `
+    <div style="background:#1e1e1e;border:1px solid #444;border-radius:8px;padding:20px;width:90%;max-width:700px;max-height:80vh;display:flex;flex-direction:column;">
+      <h3 style="color:#fff;margin:0 0 10px 0;">Paste Backup Data</h3>
+      <p style="color:#aaa;font-size:13px;margin:0 0 10px 0;">Paste your previously exported backup text below, then click Import.</p>
+      <textarea id="paste-import-area" style="width:100%;flex:1;min-height:300px;background:#111;color:#0f0;font-family:monospace;font-size:12px;padding:10px;border:1px solid #444;border-radius:4px;resize:vertical;" placeholder="Paste JSON backup text here..."></textarea>
+      <div style="display:flex;gap:10px;margin-top:12px;">
+        <button class="btn btn-sm" onclick="confirmPasteImport()" style="flex:1;">Import</button>
+        <button class="btn btn-sm" onclick="this.closest('div[style*=fixed]').remove()" style="flex:1;">Cancel</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  modal.querySelector('textarea').focus();
+}
+
+function confirmPasteImport() {
+  const text = document.getElementById('paste-import-area').value;
+  try {
+    const data = JSON.parse(text);
+    if(data.records) {
+      state.records = data.records;
+      if(data.settings && data.settings.unlocked) { // v4 backups only; older backups leave settings unchanged
+        state.unlocked = Object.assign({phase8:false}, data.settings.unlocked);
+        saveSettings();
+        const tg = document.getElementById('phase8-toggle'); if(tg) tg.checked = !!state.unlocked.phase8;
+      }
+      saveState();
+      render();
+      const ov = document.getElementById('paste-import-area').closest('div[style*=fixed]');
+      if(ov) ov.remove(); // v4 fix: old rgba() selector never matched in browsers, causing a false "Invalid backup" alert
+      alert('Backup imported successfully.');
+    } else {
+      alert('No records found in pasted data.');
+    }
+  } catch(err) {
+    alert('Invalid backup text. Make sure you copied the complete JSON data.');
+  }
+}
+
+function resetAll() {
+  if(!confirm('Reset ALL progress? This cannot be undone.')) return;
+  state.records = {};
+  localStorage.removeItem(STORAGE_KEY);
+  document.getElementById('save-status').textContent = 'Progress reset';
+  render();
+}
+
+function setTrack(f, btn) {
+  state.filter = f;
+  document.querySelectorAll('.nav-btn:not(.role-btn)').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function setDiff(d, btn) {
+  state.diff = d;
+  document.querySelectorAll('.diff-btn').forEach(b => {b.className='diff-btn';});
+  btn.className = 'diff-btn active-' + d;
+  render();
+}
+
+function getVisible() {
+  const q = document.getElementById('search').value.toLowerCase();
+  return SCENARIOS.filter(s => {
+    const trackMatch = state.filter === 'all' || s.track === state.filter ||
+      (state.filter === 'todo' && !state.records[s.id]?.done) ||
+      (state.filter === 'done' && state.records[s.id]?.done);
+    const diffMatch = state.diff === 'all' || s.d === state.diff;
+    const roleMatch = state.role === 'all' || hasRole(s, state.role);
+    const textMatch = !q || s.t.toLowerCase().includes(q) || s.id.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q);
+    return trackMatch && diffMatch && roleMatch && textMatch;
+  });
+}
+
+function updateStats() {
+  const total = SCENARIOS.length;
+  const done = SCENARIOS.filter(s => state.records[s.id]?.done).length;
+  const pct = Math.round(done/total*100);
+  const scores = SCENARIOS.filter(s => state.records[s.id]?.score != null).map(s => state.records[s.id].score);
+  const avg = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : null;
+  document.getElementById('st-total').textContent = total;
+  document.getElementById('st-done').textContent = done;
+  document.getElementById('st-pct').textContent = pct + '%';
+  document.getElementById('st-avg').textContent = avg != null ? avg + '/100' : '—';
+
+  // Side counts
+  const tracks = ['HD','ESET','PSS','SOC','SS'];
+  document.getElementById('cnt-all').textContent = total;
+  tracks.forEach(t => { document.getElementById('cnt-'+t).textContent = SCENARIOS.filter(s=>s.track===t).length; });
+  document.getElementById('cnt-todo').textContent = SCENARIOS.filter(s=>!state.records[s.id]?.done).length;
+  document.getElementById('cnt-done').textContent = done;
+  document.getElementById('cnt-role-PSS').textContent = SCENARIOS.filter(s=>hasRole(s,'PSS')).length;
+  const gatedAll = SCENARIOS.filter(s=>s.gated==='phase8');
+  document.getElementById('cnt-gated').textContent = state.unlocked.phase8 ? '0/' + gatedAll.length : gatedAll.length;
+  document.getElementById('gate-hint').textContent = state.unlocked.phase8
+    ? 'All ' + gatedAll.length + ' Phase 8 M365 tickets unlocked'
+    : gatedAll.length + ' M365 tickets need Phase 8 — marked 🔒';
+}
+
+function render() {
+  updateStats();
+  const visible = getVisible();
+  const grouped = {};
+  visible.forEach(s => {
+    const key = s.track + '||' + s.cat;
+    if(!grouped[key]) grouped[key] = {track:s.track, cat:s.cat, items:[]};
+    grouped[key].items.push(s);
+  });
+
+  const trackOrder = ['HD','ESET','PSS','SOC','SS'];
+  const keys = Object.keys(grouped).sort((a,b) => {
+    const ta = trackOrder.indexOf(a.split('||')[0]);
+    const tb = trackOrder.indexOf(b.split('||')[0]);
+    return ta - tb;
+  });
+
+  let html = '';
+  let lastTrack = null;
+  keys.forEach((key, ki) => {
+    const g = grouped[key];
+    const dn = g.items.filter(s => state.records[s.id]?.done).length;
+    const pct = g.items.length ? Math.round(dn/g.items.length*100) : 0;
+
+    if(g.track !== lastTrack) {
+      lastTrack = g.track;
+      html += `<div class="track-header" style="color:${TRACK_COLORS[g.track]}">${TRACK_LABELS[g.track]}</div>`;
+    }
+
+    html += `<div class="cat-section" id="cat-${ki}">
+      <div class="cat-header" onclick="toggleCat(${ki})">
+        <div class="cat-left">
+          <span class="cat-name">${g.cat}</span>
+        </div>
+        <div class="cat-right">
+          <span class="cat-count">${dn}/${g.items.length}</span>
+          <span class="cat-chevron">▾</span>
+        </div>
+      </div>
+      <div class="cat-progress"><div class="cat-progress-fill" style="width:${pct}%"></div></div>
+      <div class="cards-grid">`;
+
+    g.items.forEach(s => {
+      const rec = state.records[s.id] || {};
+      const isDone = !!rec.done;
+      const gated = isGated(s);
+      const tags = [];
+      if(hasRole(s,'PSS')) tags.push(`<span class="role-badge" title="PSS-relevant">★ PSS</span>`);
+      if(s.m365) tags.push(`<span class="m365-badge" title="M365 / Entra — subscription active">M365</span>`);
+      if(gated) tags.push(`<span class="gate-badge" title="${GATES[s.gated].note.replace(/"/g,'&quot;')}">🔒 ${GATES[s.gated].label}</span>`);
+      html += `<div class="card${isDone?' done':''}${gated?' gated':''}"${s.role?` data-role="${s.role.join(' ')}"`:''}${s.gated?` data-gated="${s.gated}"`:''}>
+        <div class="card-top">
+          <span class="card-num">${s.id}</span>
+          <span class="card-title">${s.t}</span>
+          <span class="diff-badge db-${s.d}">${s.d==='B'?'BEG':s.d==='I'?'INT':'ADV'}</span>
+        </div>
+        <div class="card-meta">Persona: ${s.p}${s.isNew?' · <span style="color:var(--purple-text);font-size:10px">NEW</span>':''}</div>
+        ${tags.length ? `<div class="card-tags">${tags.join('')}</div>` : ''}
+        ${rec.score != null ? `<div class="card-score">Score: ${rec.score}/100</div>` : ''}
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm" onclick="openModal('${s.id}')">Start ticket</button>
+          <button class="btn btn-sm" onclick="toggleDone('${s.id}')">${isDone?'Undo':'Mark done'}</button>
+          ${rec.debrief ? `<button class="btn btn-sm" onclick="viewRecord('${s.id}')">View record</button>` : ''}
+        </div>
+      </div>`;
+    });
+
+    html += `</div></div>`;
+  });
+
+  if(!html) html = `<div class="empty">No scenarios match your current filter.</div>`;
+  document.getElementById('container').innerHTML = html;
+}
+
+function toggleCat(ki) {
+  document.getElementById('cat-'+ki).classList.toggle('collapsed');
+}
+
+function toggleDone(id) {
+  if(!state.records[id]) state.records[id] = {};
+  state.records[id].done = !state.records[id].done;
+  saveState();
+  render();
+}
+
+function buildPrompt(s) {
+  const trackLabels = {HD:'Help Desk Tier 1 agent',ESET:'ESET TSE 1 support agent',PSS:'Huntress Product Support Specialist',SOC:'SOC Tier 1 analyst',SS:'Huntress SOC Support Specialist'};
+  return `ROLEPLAY SCENARIO — ${s.id}
+Role: I am the ${trackLabels[s.track]}
+Scenario: "${s.t}"
+Category: ${s.cat}
+Customer persona: ${s.p}${s.ctx ? `
+Tooling context: ${s.ctx}` : ''}
+
+BEGIN the scenario NOW as the customer contacting support. No preamble. Stay in character throughout. After I resolve the ticket, step out of character and deliver the full supervisor debrief using the 5-category scoring system (Information Gathering, Technical Accuracy, Communication, Process & Methodology, Resolution — 20pts each). Reference scenario ${s.id} in the debrief so I can log the score.`;
+}
+
+function openModal(id) {
+  const s = SCENARIOS.find(x => x.id === id);
+  if(!s) return;
+  activeModal = id;
+  const rec = state.records[id] || {};
+  document.getElementById('modal-title').textContent = s.t;
+  document.getElementById('modal-tkt').textContent = `${s.id} · ${TRACK_LABELS[s.track]} · ${s.d==='B'?'Beginner':s.d==='I'?'Intermediate':'Advanced'} · Persona: ${s.p}`;
+  document.getElementById('modal-prompt').textContent = buildPrompt(s);
+  const gn = document.getElementById('modal-gate');
+  if(isGated(s)) {
+    gn.innerHTML = `<b>🔒 Gated — ${GATES[s.gated].label} knowledge</b><br>${GATES[s.gated].note}<br><span style="color:var(--text3)">Unlock with the “Phase 8 unlocked” toggle in the sidebar once Phase 8 is taught.</span>`;
+    gn.classList.add('show');
+  } else { gn.innerHTML = ''; gn.classList.remove('show'); }
+  document.getElementById('score-input').value = rec.score != null ? rec.score : '';
+  document.getElementById('score-display').textContent = rec.score != null ? rec.score+'/100' : '—';
+  document.getElementById('debrief-input').value = rec.debrief || '';
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('score-input').oninput = function() {
+    const v = parseInt(this.value);
+    document.getElementById('score-display').textContent = (!isNaN(v) && v>=0 && v<=100) ? v+'/100' : '—';
+  };
+}
+
+function viewRecord(id) {
+  openModal(id);
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  activeModal = null;
+}
+
+function copyPrompt() {
+  const text = document.getElementById('modal-prompt').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    const orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = orig, 1500);
+  }).catch(() => {
+    // fallback
+    const el = document.getElementById('modal-prompt');
+    const range = document.createRange();
+    range.selectNode(el);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    document.execCommand('copy');
+    window.getSelection().removeAllRanges();
+  });
+}
+
+function saveTicket() {
+  if(!activeModal) return;
+  const scoreVal = document.getElementById('score-input').value;
+  const debriefVal = document.getElementById('debrief-input').value.trim();
+  const score = scoreVal !== '' ? parseInt(scoreVal) : null;
+
+  if(!state.records[activeModal]) state.records[activeModal] = {};
+  if(score !== null && score >= 0 && score <= 100) state.records[activeModal].score = score;
+  if(debriefVal) {
+    state.records[activeModal].debrief = debriefVal;
+    state.records[activeModal].done = true;
+    state.records[activeModal].date = new Date().toLocaleDateString();
+  }
+
+  saveState();
+  closeModal();
+  render();
+}
+
+document.getElementById('modal').addEventListener('click', function(e) {
+  if(e.target === this) closeModal();
+});
+
+document.addEventListener('keydown', function(e) {
+  if(e.key === 'Escape') closeModal();
+});
+
+loadState();
+loadSettings();
+render();
+</script>
+</body>
+</html>
